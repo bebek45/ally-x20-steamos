@@ -238,9 +238,11 @@ bm_patch_valve_upstream() {
     awk '/^---$/ || /^diff --git / { exit } /^Valve-Upstream: / { print $2; exit }' "$1"
 }
 
-# bm_tag_key <x.y[.z]-valveN> : fixed-width sort key, empty if malformed.
+# bm_tag_key <x.y[.z]-valveN[suffix]> : fixed-width sort key, empty if
+# malformed. A variant suffix (7.2.15-valve1nofrl, or 7.2.15-valve1-nofrl as
+# parsed from uname -r) sorts with its base tag.
 bm_tag_key() {
-    printf '%s\n' "$1" | sed -nE 's/^([0-9]+)\.([0-9]+)(\.([0-9]+))?-valve([0-9]+)$/\1 \2 x\4 \5/p' \
+    printf '%s\n' "$1" | sed -nE 's/^([0-9]+)\.([0-9]+)(\.([0-9]+))?-valve([0-9]+)([^0-9].*)?$/\1 \2 x\4 \5/p' \
         | awk '{ sub(/^x/, "", $3); printf "%08d%08d%08d%08d\n", $1, $2, $3, $4 }'
 }
 

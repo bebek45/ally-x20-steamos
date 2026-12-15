@@ -305,10 +305,11 @@ confirm Xbox + R1 on the device.
 
 **Armoury Crate: planned change.** Armoury Crate is the Steam button only
 for now. It is meant to open a control-centre GUI once that exists. The one
-place to change for that is the three `Armoury Crate` mappings in
+place to change for that is the two `Armoury Crate` mappings in
 [`ally-x20-steamos-aly2.yaml`](../overlay/inputplumber/capability_maps.d/ally-x20-steamos-aly2.yaml)
-(short press and the two possible long-press codes); nothing else depends on
-what they send.
+(short press and the `KeyF21` long press); nothing else depends on what they
+send. `KeyProg1`, the third long-press code before Valve 7.2.10, is the action
+button from 7.2.10 on (see "Valve 7.2.10 and later" below).
 
 ### How a press gets to Steam
 
@@ -366,6 +367,17 @@ patch 0015, look the way they do.
 | View / Menu | report `0x0b` | `BTN_SELECT` / `BTN_START` | `Select` / `Start` | View / Menu |
 | Left / right back paddle | M1/M2 remapped to `KB_F15`/`KB_F14` | `KEY_F14` / `KEY_F15` | `LeftPaddle1` / `RightPaddle1` | L4 / R4 |
 | `0xa7` / `0xa8` (Ally hold / hold release) | `0xa7`/`0xa8` | `KEY_F17` / `KEY_F18` | not in the `include` list, dropped | nothing |
+
+**Valve 7.2.10 and later.** Valve's own `hid-asus-ally` knows the X20
+(`rc74xa`): with `qam_mode=0` it reports the action button's short press
+(`0xa0`) as `KEY_PROG1`, its long press (`0xa4`) as `KEY_F22`, and the
+Armoury Crate long press (`0x38`) as `KEY_F21`. Patches 0012 and 0015 are not
+applied there (`Valve-Upstream: 7.2.10-valve1`), so no `KEY_PROG2` appears,
+and the `deck` map sends `KeyProg1` to `QuickAccess`. On older kernels
+`KeyProg1` is `0x38`/`0x93`, so there an Armoury Crate long press opens Quick
+Access. `TODO(hw)`: confirm on a 7.2.15 kernel that one press opens Quick
+Access once. Before this map change the action button opened the Steam menu
+on such kernels.
 
 Layout `legacy` differs in two rows: Armoury Crate (all three codes) is
 `QuickAccess`, and the action button (`KEY_PROG2`, `KEY_F22`) is

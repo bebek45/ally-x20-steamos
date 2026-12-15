@@ -23,6 +23,9 @@
 #    sends on a hold) and KeyF21 (the Xbox Ally's left hold) also open Quick
 #    Access, so a long press does the same as a short one and never sends a
 #    Steam chord. TODO(hw): confirm which code the X20 sends on a hold.
+#    On Valve kernels from 7.2.10-valve1 on, KeyProg1 is the action button's
+#    short press instead (Valve's own RC74XA support), so in this layout the
+#    action button opens Quick Access there, not Screenshot.
 #  - Action button (top right, N-KEY 0xa0 -> KEY_PROG2 with our hid-asus-ally
 #    patch 0012) is Screenshot: the Steam Deck target sends Steam+R1, the
 #    Xbox targets KEY_RECORD. KeyF22 (the Xbox Ally's right hold) is
@@ -50,7 +53,7 @@ mapping:
     target_event:
       gamepad:
         button: QuickAccess
-  - name: Armoury Crate (Top Left Long, Ally code)
+  - name: Action (Top Right Short, Valve 7.2.10+) / Armoury Crate (Top Left Long, older kernels)
     source_events:
       - keyboard: KeyProg1
     target_event:

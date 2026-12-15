@@ -164,7 +164,7 @@ index cd45ebc..e46962c 100644
  
  	if (ally_x) {
  		if ((hdev->bus == BUS_USB && report->id == ALLY_X_INPUT_REPORT_USB &&
-@@ -2639,11 +2657,9 @@ static int ally_raw_event(struct hid_device *hdev, struct hid_report *report, u8
+@@ -2639,9 +2657,7 @@ static int ally_raw_event(struct hid_device *hdev, struct hid_report *report, u8
  		    (data[0] == 0x5A)) {
  			ally_x_raw_event(ally_x, report, data, size);
  		} else {
@@ -176,8 +176,6 @@ index cd45ebc..e46962c 100644
 -	if (cfg && !ally_x) {
 +	} else if (cfg && cfg->input) {
  		input_report_key(cfg->input, KEY_PROG1, data[1] == 0x38);
- 		input_report_key(cfg->input, KEY_PROG2, data[1] == ALLY_X20_KEY_RIGHT);
- 		input_report_key(cfg->input, KEY_F16, data[1] == 0xA6);
 @@ -2651,8 +2667,9 @@ static int ally_raw_event(struct hid_device *hdev, struct hid_report *report, u8
  		input_report_key(cfg->input, KEY_F18, data[1] == 0xA8);
  		input_sync(cfg->input);

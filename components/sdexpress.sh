@@ -252,9 +252,32 @@ _sdexpress_udev_reload() {
     return 0
 }
 
+# _sdexpress_udisks_mount <part> : mount a btrfs card partition the way
+# holo-automount.sh mounts ext4 (its udisks call: as user deck, noatime,rw,
+# no fsck), and make the mount point writable by deck as it does. The stock
+# script refuses anything but ext4 only because Steam needs symlinks, which
+# btrfs has. Never fails.
+_sdexpress_udisks_mount() {
+    local part=$1 out mp
+    ax20_run udevadm settle >/dev/null 2>&1 || true
+    if ! out=$(ax20_run busctl call --allow-interactive-authorization=false --expect-reply=true \
+        org.freedesktop.UDisks2 "/org/freedesktop/UDisks2/block_devices/$part" \
+        org.freedesktop.UDisks2.Filesystem Mount 'a{sv}' 3 \
+        as-user s deck auth.no_user_interaction b true options s noatime,rw 2>&1); then
+        log_warn "sdexpress: udisks could not mount btrfs /dev/$part: $out"
+        return 0
+    fi
+    mp=$(findmnt -fno TARGET "/dev/$part" 2>/dev/null || true)
+    if [ -n "$mp" ] && ! setpriv --clear-groups --reuid "$(id -u deck)" --regid "$(id -g deck)" test -w "$mp" 2>/dev/null; then
+        ax20_run chmod 777 "$mp" || true
+    fi
+    log_info "sdexpress: mounted btrfs /dev/$part at ${mp:-/run/media/deck} (as user deck, like holo-automount)"
+}
+
 # sdexpress_mount_present : if a card is present, its first partition is a
-# block device with an ext4 filesystem and nothing is mounted from it, hand
-# it to the stock automount script (udisks mount at /run/media/deck/<label>).
+# block device with an ext4 or btrfs filesystem and nothing is mounted from
+# it, mount it: ext4 through the stock automount script, btrfs through the
+# same udisks call (both end up at /run/media/deck/<label>).
 # An already-mounted partition (e.g. a hand-made fstab mount) is left alone.
 # Never fails; returns 0 and logs what it did.
 sdexpress_mount_present() {
@@ -277,12 +300,19 @@ sdexpress_mount_present() {
     if ax20_have lsblk; then
         fstype=$(lsblk -no FSTYPE "$dev" 2>/dev/null | head -n1 | tr -d '[:space:]')
     fi
-    if [ "$fstype" != ext4 ]; then
-        log_info "sdexpress: /dev/$part is ${fstype:-unformatted}, not ext4; holo-automount only mounts ext4 ('$AX20_NAME sdexpress format')"
-        return 0
-    fi
+    case "$fstype" in
+        ext4 | btrfs) ;;
+        *)
+            log_info "sdexpress: /dev/$part is ${fstype:-unformatted}, not ext4 or btrfs; nothing mounts it ('$AX20_NAME sdexpress format')"
+            return 0
+            ;;
+    esac
     if [ -n "$(sdexpress_partition_mounts "$disk")" ]; then
         log_info "sdexpress: /dev/$part is already mounted; leaving it alone"
+        return 0
+    fi
+    if [ "$fstype" = btrfs ]; then
+        _sdexpress_udisks_mount "$part"
         return 0
     fi
     script=$(ax20_path "$SDEXPRESS_AUTOMOUNT_SCRIPT")

@@ -12,7 +12,11 @@ for the tag. How to add an entry: [docs/contributing.md](docs/contributing.md#re
 
 - **Kernel modules build for kernels whose `uname -r` does not spell the Valve tag** (component `modules`). The beta kernel `7.2.15-valve1-nofrl-1` was built from tag `7.2.15-valve1nofrl`; `rebuild` looked for `7.2.15-valve1-nofrl`, found no source and failed with 404s. The build now takes the tag at the kernel's `-g<commit>` from Valve's git mirror. Such a kernel has no published headers, so the first build compiles the whole kernel once (tens of minutes, about 15 GB in `/var/lib/ally-x20-steamos/cache/build`).
 
-Not tested on the device: the build with this fix. Tested: the tag lookup, in the unit tests.
+- **Patched modules build again on Valve kernels from 7.2.10-valve1 on, including beta variants** (component `modules`). Valve 7.2.10 added its own ROG Xbox Ally X20 support to `hid-asus-ally`, and the build failed on such kernels: patches 0012, 0014 and 0015 no longer applied, and for variant tags such as `7.2.15-valve1nofrl` the audio patches already in Valve's tree were not recognised either. 0012, 0014 and 0015 are now marked as in Valve's tree from 7.2.10-valve1, variant tags compare as their base tag, and 0013 (use-after-free on unbind) applies to both the old and the new driver. On 7.2.15 the build makes `hid-asus-ally` (0010, 0011, 0013, 0016); audio and `asus-armoury` are Valve's.
+- **Top-right (action) button opens Quick Access again on 7.2.10+ kernels** (component `inputplumber`, layout `deck`). Valve's driver reports it as `KEY_PROG1`, which the button map sent to the Steam button, so it opened the Steam menu. `KEY_PROG1` is now Quick Access. On older kernels `KEY_PROG1` was the Armoury Crate long press (code never confirmed on the device); that press now opens Quick Access there. Layout `legacy` is unchanged: on 7.2.10+ its action button opens Quick Access, not a screenshot.
+- **btrfs SD Express cards are mounted at boot** (component `sdexpress`). SteamOS's automount only mounts ext4, so a btrfs card showed up only after a trip through Desktop Mode, where KDE mounts it. The card's rule now mounts btrfs with the same udisks call SteamOS uses for ext4 (as user `deck`, `noatime`), at `/run/media/deck/<label>`.
+
+Not tested on the device: everything above. Tested: the tag lookup and comparison, the button map and the SD Express rule in the unit tests; the patch series against Valve's 7.2.7-valve2 and 7.2.15-valve1nofrl sources (applies, compile not checked).
 
 ## v0.2.1 (2026-11-21)
 

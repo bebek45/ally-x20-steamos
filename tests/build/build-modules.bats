@@ -551,6 +551,11 @@ make_patch() {
     ! bm_tag_ge 7.2.7-valve2 7.2.10-valve1
     ! bm_tag_ge 7.2.9-valve9 7.2.10-valve1
     ! bm_tag_ge junk 7.2.10-valve1
+    # variant tags (beta kernels) compare as their base tag
+    bm_tag_ge 7.2.15-valve1nofrl 7.2.10-valve1
+    bm_tag_ge 7.2.15-valve1-nofrl 7.2.10-valve1
+    ! bm_tag_ge 7.2.7-valve2nofrl 7.2.10-valve1
+    ! bm_tag_ge 7.2.10-valve 7.2.10-valve1
 }
 
 @test "a Valve-Upstream tag marks a backport upstream on that tag and later, never earlier" {

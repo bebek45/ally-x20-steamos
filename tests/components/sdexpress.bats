@@ -194,15 +194,17 @@ LABEL="holo_automount_end"
     component_apply sdexpress
     r="$AX20_ROOT$RULE"
     body=$(grep -v '^[[:space:]]*#' "$r" | grep -v '^$')
-    assert_equal "$(printf '%s\n' "$body" | wc -l | tr -d ' ')" 8
+    assert_equal "$(printf '%s\n' "$body" | wc -l | tr -d ' ')" 9
     assert_equal "$(printf '%s\n' "$body" | sed -n 1p)" 'SUBSYSTEM!="block", GOTO="ally_x20_sdexpress_end"'
     assert_equal "$(printf '%s\n' "$body" | sed -n 2p)" 'DEVPATH!="*/0000:00:02.2/*", GOTO="ally_x20_sdexpress_end"'
     assert_equal "$(printf '%s\n' "$body" | sed -n 3p)" 'KERNEL=="nvme*n[0-9]", ENV{ID_DRIVE_FLASH_SD}="1", ENV{ID_DRIVE_MEDIA_FLASH_SD}="1", ENV{ID_DRIVE_MEDIA_FLASH}="1"'
     assert_equal "$(printf '%s\n' "$body" | sed -n 4p)" 'KERNEL!="nvme*n[0-9]p[0-9]*", GOTO="ally_x20_sdexpress_end"'
     assert_equal "$(printf '%s\n' "$body" | sed -n 5p)" 'ENV{ID_FS_USAGE}!="filesystem", GOTO="ally_x20_sdexpress_end"'
-    assert_equal "$(printf '%s\n' "$body" | sed -n 6p)" 'ACTION=="add", RUN+="/bin/systemd-run --no-block --collect /usr/lib/hwsupport/block-device-event.sh add %k"'
-    assert_equal "$(printf '%s\n' "$body" | sed -n 7p)" 'ACTION=="remove", RUN+="/bin/systemd-run --no-block --collect /usr/lib/hwsupport/block-device-event.sh remove %k"'
-    assert_equal "$(printf '%s\n' "$body" | sed -n 8p)" 'LABEL="ally_x20_sdexpress_end"'
+    # btrfs: holo-automount refuses it; our mount command makes its udisks call
+    assert_equal "$(printf '%s\n' "$body" | sed -n 6p)" 'ACTION=="add", ENV{ID_FS_TYPE}=="btrfs", RUN+="/bin/systemd-run --no-block --collect /var/lib/ally-x20-steamos/src/ally-x20-steamos.sh sdexpress mount", GOTO="ally_x20_sdexpress_end"'
+    assert_equal "$(printf '%s\n' "$body" | sed -n 7p)" 'ACTION=="add", RUN+="/bin/systemd-run --no-block --collect /usr/lib/hwsupport/block-device-event.sh add %k"'
+    assert_equal "$(printf '%s\n' "$body" | sed -n 8p)" 'ACTION=="remove", RUN+="/bin/systemd-run --no-block --collect /usr/lib/hwsupport/block-device-event.sh remove %k"'
+    assert_equal "$(printf '%s\n' "$body" | sed -n 9p)" 'LABEL="ally_x20_sdexpress_end"'
 }
 
 @test "rule: never names a specific nvmeN device outside comments (names swap between boots)" {
@@ -254,6 +256,23 @@ LABEL="holo_automount_end"
     assert_output_contains 'already handles nvme'
     [ -f "$AX20_ROOT$RULE" ]
     assert_equal "$(component_status sdexpress)" superseded
+}
+
+@test "btrfs card: mounted through udisks as deck with holo-automount's options; a failure only warns" {
+    stub="$BATS_TEST_TMPDIR/bin"
+    udevadm_stub "$stub"
+    printf '#!/bin/sh\necho "busctl $*" >>"%s/calls"\nexit "${BUSCTL_RC:-0}"\n' "$stub" >"$stub/busctl"
+    printf '#!/bin/sh\necho /run/media/deck/card\n' >"$stub/findmnt"
+    printf '#!/bin/sh\nexit 0\n' >"$stub/setpriv"
+    printf '#!/bin/sh\necho 1000\n' >"$stub/id"
+    chmod +x "$stub"/*
+    PATH="$stub:$PATH" run _sdexpress_udisks_mount nvme1n1p1
+    assert_success
+    grep -q 'busctl call --allow-interactive-authorization=false --expect-reply=true org.freedesktop.UDisks2 /org/freedesktop/UDisks2/block_devices/nvme1n1p1 org.freedesktop.UDisks2.Filesystem Mount a{sv} 3 as-user s deck auth.no_user_interaction b true options s noatime,rw' "$stub/calls"
+    grep -q 'udevadm settle' "$stub/calls"
+    BUSCTL_RC=1 PATH="$stub:$PATH" run _sdexpress_udisks_mount nvme1n1p1
+    assert_success
+    assert_output_contains "udisks could not mount btrfs /dev/nvme1n1p1"
 }
 
 @test "mount_present on a fixture root does nothing and never fails" {

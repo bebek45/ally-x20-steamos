@@ -423,8 +423,10 @@ capmap_targets() {
 @test "X20 map, deck layout: action -> QuickAccess, Armoury Crate -> Guide, nothing -> Screenshot" {
     run capmap_targets "$MAP_DECK"
     assert_success
+    # KeyProg1 is the action button on Valve 7.2.10+ kernels (their RC74XA
+    # support), the Armoury Crate long press before that
     [ "$output" = "KeyF16 Guide
-KeyProg1 Guide
+KeyProg1 QuickAccess
 KeyF21 Guide
 KeyProg2 QuickAccess
 KeyF22 QuickAccess
@@ -455,8 +457,9 @@ KeyF15 RightPaddle1" ]
     run diff <(grep -v '^#' "$MAP_DECK" | grep -vE '^(name:|        button: )') \
         <(grep -v '^#' "$MAP_LEGACY" | grep -vE '^(name:|        button: )')
     assert_success
-    # the Armoury Crate rebinding planned for later is these three mappings
-    [ "$(grep -c '^  - name: Armoury Crate ' "$MAP_DECK")" -eq 3 ]
+    # the Armoury Crate rebinding planned for later is these two mappings
+    # (KeyProg1 is the action button on 7.2.10+ kernels)
+    [ "$(grep -c '^  - name: Armoury Crate ' "$MAP_DECK")" -eq 2 ]
 }
 
 # ------------------------------------------------------------ button layout --

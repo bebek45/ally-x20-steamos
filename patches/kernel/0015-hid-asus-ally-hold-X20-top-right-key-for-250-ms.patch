@@ -52,6 +52,11 @@ Derived from:
   mod_delayed_work, cancel_delayed_work_sync) in the same tree
 
 Base: linux-integration 7.2.7-valve2 plus 0010..0014.
+
+Only needed on top of 0012's KEY_PROG2; from 7.2.10-valve1 on Valve
+reports the key as KEY_PROG1 itself (see 0012).
+
+Valve-Upstream: 7.2.10-valve1
 ---
  drivers/hid/hid-asus-ally.c | 34 ++++++++++++++++++++++++++++++++--
  1 file changed, 32 insertions(+), 2 deletions(-)

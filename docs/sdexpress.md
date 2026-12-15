@@ -85,6 +85,22 @@ mounted, for example through `/etc/fstab`, is left alone. `uninstall
 --component sdexpress` removes the rule and the conf and reloads udev; an
 existing mount stays until the card is removed.
 
+### btrfs cards
+
+`holo-automount.sh` mounts ext4 only ("We need symlinks for Steam for now,
+so only automount ext4"), so a card formatted btrfs elsewhere was not mounted
+at boot; it showed up in Game Mode only after a trip through Desktop Mode,
+where KDE mounts it. The rule sends a btrfs partition to
+`ally-x20-steamos sdexpress mount` instead, which makes the stock script's
+udisks call itself (`Filesystem.Mount` with `as-user deck`,
+`auth.no_user_interaction`, `noatime,rw`, no fsck) and makes the mount point
+writable by `deck` the same way. The card lands at
+`/run/media/deck/<label>`, where Steam already knows it. `apply` and
+`sdexpress mount` do the same for a card that is in but not mounted. Other
+filesystems are still left alone. `TODO(hw)`: confirmed only that Steam
+accepts the Desktop Mode (KDE) mount of such a card; the boot mount itself is
+not tested on the device.
+
 ## Formatting a card
 
 ```

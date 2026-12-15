@@ -48,6 +48,11 @@ DRAFT, not built or tested. TODO(hw): on an RC74XA, run
 vm/guest/rumble-test.py at 25, 50, 75 and 100 % before and after; 100 %
 must now be the strongest level. Check that
 "echo 100 100 > gamepad_vibration_intensity" is accepted.
+
+Valve 7.2.10-valve1 scales the same way (ALLY_X_FF_MAX_INTENSITY 100,
+magnitude * 100 / U16_MAX).
+
+Valve-Upstream: 7.2.10-valve1
 ---
  drivers/hid/hid-asus-ally.c | 18 ++++++++++++++----
  1 file changed, 14 insertions(+), 4 deletions(-)

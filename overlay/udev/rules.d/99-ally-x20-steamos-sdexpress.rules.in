@@ -8,6 +8,9 @@
 # (KERNEL=="mmcblk*|sd*") never sees it. This rule hands its partitions to the
 # same stock scripts (/usr/lib/hwsupport/block-device-event.sh, then
 # holo-automount.sh: fsck, udisks mount under /run/media/deck/<label>).
+# holo-automount.sh mounts ext4 only, so a btrfs card goes to
+# `ally-x20-steamos sdexpress mount` instead, which makes the same udisks
+# call (as user deck, noatime) the stock script makes for ext4.
 #
 # Why the PCIe root port and not nvmeN: the kernel numbers NVMe controllers in
 # probe order, which changes between boots. Measured on the X20 (BIOS
@@ -23,6 +26,7 @@ DEVPATH!="*/@ROOT_PORT@/*", GOTO="ally_x20_sdexpress_end"
 KERNEL=="nvme*n[0-9]", ENV{ID_DRIVE_FLASH_SD}="1", ENV{ID_DRIVE_MEDIA_FLASH_SD}="1", ENV{ID_DRIVE_MEDIA_FLASH}="1"
 KERNEL!="nvme*n[0-9]p[0-9]*", GOTO="ally_x20_sdexpress_end"
 ENV{ID_FS_USAGE}!="filesystem", GOTO="ally_x20_sdexpress_end"
+ACTION=="add", ENV{ID_FS_TYPE}=="btrfs", RUN+="/bin/systemd-run --no-block --collect /var/lib/ally-x20-steamos/src/ally-x20-steamos.sh sdexpress mount", GOTO="ally_x20_sdexpress_end"
 ACTION=="add", RUN+="/bin/systemd-run --no-block --collect /usr/lib/hwsupport/block-device-event.sh add %k"
 ACTION=="remove", RUN+="/bin/systemd-run --no-block --collect /usr/lib/hwsupport/block-device-event.sh remove %k"
 LABEL="ally_x20_sdexpress_end"
