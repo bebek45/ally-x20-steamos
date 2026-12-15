@@ -5,6 +5,63 @@ Out-of-tree support for the **ASUS ROG Xbox Ally X20** (board `RC74XA`) on
 built from source, survives SteamOS A/B updates, is fully reversible, and is
 testable in a VM before it ever touches the device.
 
+## This fork: the `beta` branch
+
+This is a fork of [cchulo/ally-x20-steamos](https://github.com/cchulo/ally-x20-steamos).
+Its `beta` branch is upstream `main` plus fixes not released upstream yet
+(see `## Unreleased` in [CHANGELOG.md](CHANGELOG.md)), for example patched
+modules for beta kernels such as `7.2.15-valve1-nofrl`. The fork has no
+signed releases: you follow `beta` with `self-update --channel beta`.
+
+**New install** (Desktop Mode, Konsole):
+
+```sh
+git clone -b beta https://github.com/bebek45/ally-x20-steamos.git
+cd ally-x20-steamos
+sudo ./ally-x20-steamos.sh install
+```
+
+**Already installed from upstream:** point the installed copy at this fork
+and switch to `beta` (it must have no local edits: `sudo git status`):
+
+```sh
+cd /var/lib/ally-x20-steamos/src
+sudo git remote set-url origin https://github.com/bebek45/ally-x20-steamos.git
+sudo ./ally-x20-steamos.sh self-update --channel beta
+```
+
+Running `install` from inside `/var/lib/ally-x20-steamos/src` does not
+fetch anything; use `self-update` there.
+
+**Update:** `sudo ./ally-x20-steamos.sh self-update --channel beta`.
+**Undo the last update:** `sudo ./ally-x20-steamos.sh self-update --rollback`.
+**Back to upstream:** set `origin` back to
+`https://github.com/cchulo/ally-x20-steamos.git`, then run `self-update`
+(stable, signed releases).
+
+**Beta kernels need a full kernel build once.** Valve publishes no headers
+for them, so the first `rebuild` compiles the whole kernel (tens of
+minutes, about 15 GB). The build cache lives on the small `/var`
+partition; put it on `/home` before the first build:
+
+```sh
+sudo mkdir -p /home/ax20-cache-build && sudo chown 1000 /home/ax20-cache-build
+sudo rm -rf /var/lib/ally-x20-steamos/cache/build
+sudo ln -s /home/ax20-cache-build /var/lib/ally-x20-steamos/cache/build
+sudo ./ally-x20-steamos.sh rebuild
+```
+
+A beta kernel builds only if Valve's git mirror
+([evlaV/linux-integration](https://github.com/evlaV/linux-integration))
+has a tag at its commit. Under the default update policy `block`, a SteamOS
+update to a kernel that cannot be built is stopped; let one through with
+`sudo ./ally-x20-steamos.sh update-policy degrade --once` (stock modules
+until a build succeeds).
+
+> **Unsigned.** The `beta` channel does not check signatures: whoever can
+> push to this fork's `beta` branch can run code as root on your device at
+> its next update.
+
 > **AI-assisted.** The code, patches, tests and documentation in this
 > repository were written with AI assistance (Claude) under my
 > direction, and reviewed and tested by me on a single ROG Xbox Ally
@@ -27,11 +84,12 @@ a problem.
 
 ## Install and update
 
-**Install** (Desktop Mode, Konsole). Clone (this fork has no release tags,
-so you get `main`), read what you are about to run as root, then install:
+**Install** (Desktop Mode, Konsole). Clone this fork's `beta` branch (see
+[This fork](#this-fork-the-beta-branch)), read what you are about to run as
+root, then install:
 
 ```sh
-git clone https://github.com/bebek45/ally-x20-steamos.git
+git clone -b beta https://github.com/bebek45/ally-x20-steamos.git
 cd ally-x20-steamos
 sudo ./ally-x20-steamos.sh install
 ```
@@ -41,13 +99,13 @@ release signing key, applies every component and prints a status. Reboot
 when it asks. The clone in your home directory can be deleted afterwards:
 everything runs from `/var/lib/ally-x20-steamos/src` from now on.
 
-**Update** to the newest release. Run this from the installed copy, not
+**Update** to the newest `beta`. Run this from the installed copy, not
 from a clone in your home directory (a clone updates only itself):
 
 ```sh
 cd /var/lib/ally-x20-steamos/src
-sudo ./ally-x20-steamos.sh self-update --check   # is there a new release?
-sudo ./ally-x20-steamos.sh self-update           # fetch it, verify the signature, re-apply
+sudo ./ally-x20-steamos.sh self-update --channel beta --check   # is there anything new?
+sudo ./ally-x20-steamos.sh self-update --channel beta           # fetch it, re-apply
 ```
 
 What an update consists of: the code comes from the signed git tag
