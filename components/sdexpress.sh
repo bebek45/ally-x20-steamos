@@ -259,7 +259,8 @@ _sdexpress_udev_reload() {
 # btrfs has. Never fails.
 _sdexpress_udisks_mount() {
     local part=$1 out mp
-    ax20_run udevadm settle >/dev/null 2>&1 || true
+    # bounded: also runs from the boot service, which has 15 s in all
+    ax20_run udevadm settle --timeout=5 >/dev/null 2>&1 || true
     if ! out=$(ax20_run busctl call --allow-interactive-authorization=false --expect-reply=true \
         org.freedesktop.UDisks2 "/org/freedesktop/UDisks2/block_devices/$part" \
         org.freedesktop.UDisks2.Filesystem Mount 'a{sv}' 3 \

@@ -95,8 +95,17 @@ where KDE mounts it. The rule sends a btrfs partition to
 udisks call itself (`Filesystem.Mount` with `as-user deck`,
 `auth.no_user_interaction`, `noatime,rw`, no fsck) and makes the mount point
 writable by `deck` the same way. The card lands at
-`/run/media/deck/<label>`, where Steam already knows it. `apply` and
-`sdexpress mount` do the same for a card that is in but not mounted. Other
+`/run/media/deck/<label>` (the filesystem UUID when it has no label, the same
+path KDE uses), where Steam already knows it. `apply` and `sdexpress mount` do
+the same for a card that is in but not mounted.
+
+At boot the card is also mounted by `ally-x20-steamos.service`
+(`ally-x20-steamos boot`), which runs before the display manager, so it is in
+place before Steam starts. Steam looks for its library folders when it
+starts; a card mounted later by the udev rule alone showed up with its
+library missing until Steam was restarted (or Desktop Mode was visited). For
+ext4 cards the boot service hands the card to `holo-automount.sh` the same
+way. Other
 filesystems are still left alone. `TODO(hw)`: confirmed only that Steam
 accepts the Desktop Mode (KDE) mount of such a card; the boot mount itself is
 not tested on the device.

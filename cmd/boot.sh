@@ -3,7 +3,8 @@
 #
 # Steps (plan §4.2 step 2), each bounded and non-fatal:
 #   1. apply --missing-only: components whose files or registrations
-#      drifted (e.g. after a SteamOS update) are re-applied;
+#      drifted (e.g. after a SteamOS update) are re-applied; then an SD
+#      Express card is mounted, before Steam starts;
 #   2. if the running kernel has no modules of ours and this checkout has a
 #      `rebuild` command, start it detached (systemd-run) — it takes
 #      effect on the next boot;
@@ -54,6 +55,17 @@ boot_kick_hdr_fetch() {
     return 0
 }
 
+# boot_mount_sdexpress : mount an SD Express card now. ally-x20-steamos.service
+# runs before the display manager, so the card is there before Steam starts and
+# looks for its library folders. The udev rule's mount runs whenever udev gets
+# to it, which can be after that; Steam then shows the card's library as
+# missing until it restarts (seen on the X20 with a btrfs card). A card not
+# enumerated yet is left to the udev rule. Never fails.
+boot_mount_sdexpress() {
+    component_exists sdexpress && component_installed sdexpress || return 0
+    (component_load sdexpress && sdexpress_mount_present) || true
+}
+
 cmd_boot() {
     local kver pending="" superseded="" update="" blocked="" c st state notify
     # shellcheck disable=SC2119  # require_root takes no arguments here
@@ -66,6 +78,7 @@ cmd_boot() {
     AX20_HDR_AUTO_FETCH=0
     export AX20_HDR_AUTO_FETCH
     apply_components 1 "" || true
+    boot_mount_sdexpress
 
     kver=$(probe_running_kver)
     # Staged modules live under the early boot dir (/etc), not the state dir.
