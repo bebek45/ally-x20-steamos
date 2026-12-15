@@ -63,6 +63,32 @@ make_desc() {
     assert_failure
 }
 
+@test "bm_src_from_git finds the tag by commit when uname -r does not spell it (nofrl)" {
+    bm_parse_kver 7.2.15-valve1-nofrl-1-neptune-72-g904927b2f2ed
+    [ "$BM_TAG" = 7.2.15-valve1-nofrl ]
+    # Tags as evlaV/linux-integration has them; only the real tag clones.
+    bm_git() {
+        case "$1" in
+            ls-remote) printf '%s\t%s\n' \
+                5eb2d6df7885b78ef038f5cfb04be8b7fa883586 'refs/tags/7.2.15-valve1^{}' \
+                8c50c8bafab65feefae7a9848826064b4ee1eeb9 refs/tags/7.2.15-valve1nofrl \
+                904927b2f2eda5ba4bc070e0c871d211e0ff39eb 'refs/tags/7.2.15-valve1nofrl^{}' ;;
+            clone)
+                local a ref="" dest
+                for a in "$@"; do [ "$ref" = next ] && ref=$a; [ "$a" = --branch ] && ref=next; done
+                dest=${*: -1}
+                [ "$ref" = 7.2.15-valve1nofrl ] || return 128
+                mkdir -p "$dest" ;;
+            -C) echo 904927b2f2eda5ba4bc070e0c871d211e0ff39eb ;;
+        esac
+    }
+    bm_src_from_git https://example/linux.git "$BM_TAG" "$BATS_TEST_TMPDIR/src"
+    [ "$BM_SOURCE_REF" = 7.2.15-valve1nofrl@904927b2f2eda5ba4bc070e0c871d211e0ff39eb ]
+    BM_GITHASH=0000000000ab
+    run bm_src_from_git https://example/linux.git "$BM_TAG" "$BATS_TEST_TMPDIR/src"
+    assert_failure
+}
+
 @test "list parsing: both lists, comments skipped, suffixes and slashes normalised" {
     write_lists
     run bm_list_entries "$PATCHES_DIR"

@@ -8,6 +8,12 @@ pushed, the release job takes that version's section from here
 released: the tests fail for the `VERSION` file, and the release job fails
 for the tag. How to add an entry: [docs/contributing.md](docs/contributing.md#release-notes).
 
+## Unreleased
+
+- **Kernel modules build for kernels whose `uname -r` does not spell the Valve tag** (component `modules`). The beta kernel `7.2.15-valve1-nofrl-1` was built from tag `7.2.15-valve1nofrl`; `rebuild` looked for `7.2.15-valve1-nofrl`, found no source and failed with 404s. The build now takes the tag at the kernel's `-g<commit>` from Valve's git mirror. Such a kernel has no published headers, so the first build compiles the whole kernel once (tens of minutes, about 15 GB in `/var/lib/ally-x20-steamos/cache/build`).
+
+Not tested on the device: the build with this fix. Tested: the tag lookup, in the unit tests.
+
 ## v0.2.1 (2026-11-21)
 
 - **HDR in Desktop Mode without a manual build** (component `hdr`). Desktop Mode (KDE) needs a rebuilt libdisplay-info that nothing built or installed until now; `apply` only pointed at a script that cannot be run on the device. Game Mode HDR is unchanged and already worked.

@@ -546,9 +546,9 @@ bm_tree_commit_ok() {
     return 1
 }
 
-# bm_src_from_git <url> <ref> <dest> [sparse-dir...] : shallow clone of a
-# tag; with sparse dirs only those paths are checked out (blobless clone).
-bm_src_from_git() {
+# bm_clone_tag <url> <ref> <dest> [sparse-dir...] : shallow clone of a tag;
+# with sparse dirs only those paths are checked out (blobless clone).
+bm_clone_tag() {
     local url=$1 ref=$2 dest=$3
     shift 3
     rm -rf "$dest"
@@ -558,10 +558,32 @@ bm_src_from_git() {
     else
         bm_git clone --quiet --depth 1 --branch "$ref" "$url" "$dest" || return 1
     fi
-    set -- "$url" "$ref" "$dest"
-    bm_tree_commit_ok "$3" || return 1
-    BM_SOURCE_URL="$1"
-    BM_SOURCE_REF="$2@$(bm_git -C "$3" rev-parse HEAD)"
+}
+
+# bm_tag_for_commit <url> : the remote tag whose commit is BM_GITHASH, empty
+# if none. uname -r does not always spell the tag: 7.2.15-valve1-nofrl-1
+# was built from tag 7.2.15-valve1nofrl.
+bm_tag_for_commit() {
+    [ -n "$BM_GITHASH" ] || return 1
+    bm_git ls-remote --tags "$1" | awk -v h="$BM_GITHASH" '
+        index($1, h) == 1 { t = $2; sub(/^refs\/tags\//, "", t); sub(/\^\{\}$/, "", t); print t; exit }'
+}
+
+# bm_src_from_git <url> <ref> <dest> [sparse-dir...] : bm_clone_tag of <ref>,
+# else of the tag at the -g<commit> of KVER; the tree must be at that commit.
+bm_src_from_git() {
+    local url=$1 ref=$2 dest=$3 alt
+    shift 3
+    if ! bm_clone_tag "$url" "$ref" "$dest" "$@"; then
+        alt=$(bm_tag_for_commit "$url") || return 1
+        [ -n "$alt" ] && [ "$alt" != "$ref" ] || return 1
+        bm_log "tag $ref not on $url; using tag $alt (commit $BM_GITHASH)"
+        ref=$alt
+        bm_clone_tag "$url" "$ref" "$dest" "$@" || return 1
+    fi
+    bm_tree_commit_ok "$dest" || return 1
+    BM_SOURCE_URL="$url"
+    BM_SOURCE_REF="$ref@$(bm_git -C "$dest" rev-parse HEAD)"
     BM_SOURCE_SHA256=""
 }
 

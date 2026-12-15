@@ -27,13 +27,12 @@ a problem.
 
 ## Install and update
 
-**Install** (Desktop Mode, Konsole). Clone, check out the newest release,
-read what you are about to run as root, then install:
+**Install** (Desktop Mode, Konsole). Clone (this fork has no release tags,
+so you get `main`), read what you are about to run as root, then install:
 
 ```sh
-git clone https://github.com/cchulo/ally-x20-steamos.git
+git clone https://github.com/bebek45/ally-x20-steamos.git
 cd ally-x20-steamos
-git checkout "$(git tag -l 'v*' --sort=-version:refname | head -n1)"   # newest release
 sudo ./ally-x20-steamos.sh install
 ```
 
