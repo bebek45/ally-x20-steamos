@@ -262,6 +262,6 @@ stage_build() {
     printf '0.1.7\n' >"$BATS_TEST_TMPDIR/VERSION"
     AX20_SRC="$BATS_TEST_TMPDIR" run _modules_release_urls
     assert_success
-    [ "${lines[0]}" = "https://github.com/cchulo/ally-x20-steamos/releases/download/v0.1.7" ]
-    [ "${lines[1]}" = "https://github.com/cchulo/ally-x20-steamos/releases/latest/download" ]
+    [ "${lines[0]}" = "https://github.com/bebek45/ally-x20-steamos/releases/download/v0.1.7" ]
+    [ "${lines[1]}" = "https://github.com/bebek45/ally-x20-steamos/releases/latest/download" ]
 }

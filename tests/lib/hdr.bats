@@ -326,9 +326,9 @@ last_line() { printf '%s\n' "${lines[${#lines[@]} - 1]}"; }
     assert_equal "$(last_line)" release
     hdr_lib_current
     v=$(tr -d '[:space:]' <"$REPO_ROOT/VERSION")
-    assert_equal "$(sed -n 1p "$SRV/fetch.log")" "https://github.com/cchulo/ally-x20-steamos/releases/download/v$v/$HDR_ART.sha256"
-    assert_equal "$(sed -n 2p "$SRV/fetch.log")" "https://github.com/cchulo/ally-x20-steamos/releases/latest/download/$HDR_ART.sha256"
-    assert_equal "$(hdr_lib_source_get origin)" "https://github.com/cchulo/ally-x20-steamos/releases/latest/download/$HDR_ART"
+    assert_equal "$(sed -n 1p "$SRV/fetch.log")" "https://github.com/bebek45/ally-x20-steamos/releases/download/v$v/$HDR_ART.sha256"
+    assert_equal "$(sed -n 2p "$SRV/fetch.log")" "https://github.com/bebek45/ally-x20-steamos/releases/latest/download/$HDR_ART.sha256"
+    assert_equal "$(hdr_lib_source_get origin)" "https://github.com/bebek45/ally-x20-steamos/releases/latest/download/$HDR_ART"
     # the download is kept for the next run
     [ -f "$AX20_ROOT$HDR_STATE/cache/artifacts/$HDR_ART" ]
     [ -f "$AX20_ROOT$HDR_STATE/cache/artifacts/$HDR_ART.sha256" ]

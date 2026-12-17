@@ -3,6 +3,9 @@
 # The full `uname -r` includes Valve's -g<commit> suffix (CONFIG_LOCALVERSION_AUTO);
 # find it in the headers package of the repo (build/kernel-sources.md).
 7.2.7-valve2-2-neptune-72-g31504582a073 jupiter-main
+# Beta kernel (tag 7.2.15-valve1nofrl): no published headers, so CI compiles
+# the whole kernel (about 15 GB of disk; the build job frees space first).
+7.2.15-valve1-nofrl-1-neptune-72-g904927b2f2ed jupiter-main
 # 7.2.7-valve2-1-neptune-72-g31504582a073 jupiter-main
 #   headers for pkgrel 1 are no longer in the repo database (superseded by -2);
 #   building it needs the Valve source path (step 3). TODO(hw): confirm which

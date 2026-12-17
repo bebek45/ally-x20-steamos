@@ -203,7 +203,7 @@ KVER=7.2.7-valve2-2-neptune-72-g31504582a073 build/build-modules.sh \
 container on `ubuntu-latest`, uploads `modules-<kver>.tar.zst`, its
 `.sha256` and `BUILD-INFO-<kver>` as artifacts, and on `v*` tags attaches
 them to the GitHub release. Devices download
-`https://github.com/cchulo/ally-x20-steamos/releases/latest/download/modules-<kver>.tar.zst`
+`https://github.com/bebek45/ally-x20-steamos/releases/latest/download/modules-<kver>.tar.zst`
 (override with `AX20_MODULES_RELEASE_URL`). The workflow skips the build
 while no `patches/kernel/modules*.list` exists.
 

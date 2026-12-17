@@ -32,12 +32,14 @@ AX20_MODULES_CACHE_REL="${AX20_STATE_REL}/cache"
 AX20_HELPER_REL="${AX20_EARLY_REL}/load-or-fallback"
 AX20_MODPROBE_CONF_REL="/etc/modprobe.d/${AX20_NAME}-modules.conf"
 AX20_MODULES_COMPONENT=modules
-# Release assets: <base>/modules-<kver>.tar.zst and .sha256. CI attaches every
-# kernel in build/kernels.txt to every release, so "latest" always works.
-AX20_MODULES_RELEASE_URL="${AX20_MODULES_RELEASE_URL:-https://github.com/cchulo/${AX20_NAME}/releases/latest/download}"
+# Release assets: <base>/modules-<kver>.tar.zst and .sha256, from this fork
+# (bebek45): its patches differ from upstream, so upstream builds are refused.
+# CI attaches every kernel in build/kernels.txt to every release, so "latest"
+# always works.
+AX20_MODULES_RELEASE_URL="${AX20_MODULES_RELEASE_URL:-https://github.com/bebek45/${AX20_NAME}/releases/latest/download}"
 # The release of this checkout's VERSION is tried before "latest": a newer
 # release's artifact may be built from other patches and would be refused.
-AX20_MODULES_RELEASE_BASE="${AX20_MODULES_RELEASE_BASE:-https://github.com/cchulo/${AX20_NAME}/releases/download}"
+AX20_MODULES_RELEASE_BASE="${AX20_MODULES_RELEASE_BASE:-https://github.com/bebek45/${AX20_NAME}/releases/download}"
 export AX20_MODULES_REL AX20_MODULES_CACHE_REL AX20_HELPER_REL AX20_MODPROBE_CONF_REL
 
 # modules_patches_dir : where the patches and modules*.list files live.

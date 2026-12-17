@@ -79,6 +79,13 @@ jobs:
         include: ${{ fromJSON(needs.matrix.outputs.kernels) }}
     steps:
       - uses: actions/checkout@v4
+      # A kernel without published headers (beta tags such as
+      # 7.2.15-valve1nofrl) is compiled whole: about 15 GB, more than the
+      # runner has free by default.
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+          df -h /
       - name: Cache headers and Valve sources
         uses: actions/cache@v4
         with:
@@ -156,7 +163,9 @@ jobs:
 
   release:
     needs: [build, hdr]
-    if: startsWith(github.ref, 'refs/tags/')
+    # One kernel failing (fail-fast is off) must not hold back the others'
+    # artifacts; a device without its kernel's artifact builds it locally.
+    if: ${{ !cancelled() && startsWith(github.ref, 'refs/tags/') && needs.hdr.result == 'success' }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
