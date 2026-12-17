@@ -9,7 +9,7 @@ testable in a VM before it ever touches the device.
 
 This is a fork of [cchulo/ally-x20-steamos](https://github.com/cchulo/ally-x20-steamos).
 Its `beta` branch is upstream `main` plus fixes not released upstream yet
-(see `## Unreleased` in [CHANGELOG.md](CHANGELOG.md)), for example patched
+(see the newest section of [CHANGELOG.md](CHANGELOG.md)), for example patched
 modules for beta kernels such as `7.2.15-valve1-nofrl`. The fork has no
 signed releases: you follow `beta` with `self-update --channel beta`.
 Its GitHub releases carry the prebuilt kernel modules and HDR library that
